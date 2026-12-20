@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[portuguese]{babel}
+\input{preambulo}
+\hypersetup{pdftitle={TAC M2 - Nota técnica}, pdflang={pt-PT}}
+
+\begin{document}
+\cabecalho{TAC -- M2 -- Nota técnica}{Livro de Turno Verificável}
+  {Igor Carlos Santos Cruz -- [n.º mecanográfico] -- 2026/27}
+
+\section{Problema e público-alvo}
+Num laboratório, o técnico de turno regista incidentes de rede e eventos de
+autenticação, e o turno seguinte precisa de confiar nesse registo. Hoje o
+registo é um ficheiro de texto editável: não mostra se uma linha foi alterada
+nem se as últimas foram apagadas. O risco é decidir com base num registo
+adulterado ou incompleto e perder evidência para reconstituir um incidente.
+Os utilizadores são o técnico que regista e quem assume o turno e verifica;
+beneficia também o responsável de TI. Não está prevista monetização; se
+existisse, o comprador seria o responsável de TI, que não é o utilizador diário.
+
+\section{Proposta de valor}
+O protótipo torna detetáveis a alteração de uma entrada e a truncagem do
+registo, e indica a primeira linha alterada. Esperado: o turno seguinte
+verifica o registo em segundos, sem confiar cegamente. Medida: tempo de
+verificação e espaço em disco para 1\,000, 10\,000 e 100\,000 entradas
+(\texttt{medicoes\_A.txt}). O protótipo deteta adulteração, não a impede.
+Observado até agora: [PREENCHER com os resultados das medições].
+
+\section{Soluções existentes}
+[PREENCHER depois de consultares a documentação oficial; uma linha por solução, com a fonte.]
+\begin{itemize}
+  \item \textbf{Ficheiro de texto com \texttt{logrotate} e permissões}
+        \cite{logrotate-man}: [o que faz; difere porque não deteta alteração].
+  \item \textbf{\texttt{auditd} no Linux} \cite{auditd-man}:
+        [o que faz; difere porque \dots].
+  \item \textbf{Envio para servidor remoto (syslog)} \cite{rfc5424}:
+        [o que faz; difere porque \dots].
+\end{itemize}
+
+\newpage
+\section{Arquitetura e decisão técnica}
+Cada entrada (índice, hora, texto, hash anterior, hash próprio) é acrescentada
+a um ficheiro JSONL. No fim do turno, \texttt{selar()} guarda o número de
+entradas e o último hash. O turno seguinte corre \texttt{verificar()}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/arquitetura}
+  \caption{Percurso dos dados (\texttt{livro\_turno.py}).}
+\end{figure}
+
+\textbf{Decisão central:} como provar integridade e completude.
+A) encadeamento de hashes com selo (implementada);
+B) lotes de $N$ entradas selados com HMAC \cite{rfc2104} (versão mínima).
+
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Critério & A: cadeia + selo & B: lotes + HMAC \\
+\midrule
+Localização da alteração & Linha exata & Apenas o lote [confirmar] \\
+Truncagem & Só com o selo & [PREENCHER] \\
+Tempo de verificação & [medição] & [medição] \\
+Espaço em disco & [medição] & [medição] \\
+Gestão de chaves & Não precisa & Precisa de chave secreta \\
+\bottomrule
+\end{tabularx}
+
+Escolha: [PREENCHER após as medições, com o resultado que a justifica].
+
+\section{Testes e evidências}
+Dados fictícios (200 entradas geradas por \texttt{livro\_turno.py}).
+Evidência no repositório: \texttt{evidencia\_demo.txt}, \texttt{medicoes\_A.txt}.
+
+\begin{tabularx}{\linewidth}{@{}lYYY@{}}
+\toprule
+Caso & Esperado & Observado & Evidência \\
+\midrule
+Normal & Registo íntegro & Íntegro (200 entradas) & \texttt{evidencia\_demo.txt} \\
+Falha (alteração) & Aponta a linha 57 & Primeira linha alterada: 57 & \texttt{evidencia\_demo.txt} \\
+Limite (truncagem) & Detetada só com selo & Sem selo: íntegro (195); com selo: divergência (200 vs.\ 195) & \texttt{evidencia\_demo.txt} \\
+Recuperação & [PREENCHER] & [PREENCHER] & [teste] \\
+\bottomrule
+\end{tabularx}
+
+Limitações: o atacante que altere registo e selo não é detetado; a
+\texttt{acrescentar()} relê o ficheiro a cada entrada (custo quadrático);
+[PREENCHER outras].
+
+\section{Contributo próprio e uso de IA}
+Reutilizado: biblioteca padrão do Python (\texttt{hashlib}, \texttt{json}) e o
+modelo LaTeX da UC. Desenvolvido por mim: formato da entrada, encadeamento,
+selo, verificação, demonstração e medições. Código, testes e instruções:
+\texttt{README.md} no commit [PREENCHER hash final].
+
+IA: [ferramenta], usada para [tarefas]. Exemplo: a primeira versão de
+\texttt{acrescentar()} relia o ficheiro inteiro a cada entrada; detetei o custo
+ao preparar as medições e, em \texttt{medir.py}, gero o registo de uma só vez.
+[Acrescenta uma sugestão aceite e uma descartada, com a verificação.]
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+\end{document}
