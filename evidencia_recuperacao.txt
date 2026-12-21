@@ -1,0 +1,11 @@
+1a. Antes de recuperar: (False, 'Linha 201 ilegível ou incompleta')
+1b. Recuperação: (True, 'Linha 201 incompleta guardada em demo_recuperacao.jsonl.incompleta; registo retomado com 200 entradas')
+1c. Depois de recuperar: (True, 'Íntegro (200 entradas)')
+1d. Após retomar o registo: (True, 'Íntegro (201 entradas)')
+1e. Com selo de turno: (True, 'Íntegro (201 entradas)')
+2a. Recuperação (falta só o \n): (True, 'Última entrada completa; acrescentado o fim de linha em falta')
+2b. Depois: (True, 'Íntegro (200 entradas)')
+3a. Dano na linha 100: (False, 'Linha 100 ilegível ou incompleta')
+3b. Recuperação recusada: (False, 'Não recuperável: o dano não está só na última linha (linha 100)')
+3c. Ficheiro ficou intacto (sem .incompleta): True
+4. Nada a recuperar: (False, 'Nada a recuperar: o registo termina corretamente')
