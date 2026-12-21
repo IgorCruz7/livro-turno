@@ -1,0 +1,7 @@
+1. Normal: (True, 'Íntegro (4 lotes, 200 entradas)')
+2. Alteração entrada 57: (False, 'Lote 2 alterado ou fora de sequência (entradas 51 a 100)')
+3a. Truncagem (5 linhas) sem âncora: (True, 'Íntegro (3 lotes, 196 entradas; ATENÇÃO: 46 entradas finais sem selo (não protegidas))')
+3b. Truncagem (5 linhas) com âncora: (False, 'Truncagem ou divergência: a âncora indica 4 lotes e 200 entradas, o ficheiro tem 3 lotes e 196 entradas')
+4a. Último lote apagado sem âncora: (True, 'Íntegro (3 lotes, 150 entradas)')
+4b. Último lote apagado com âncora: (False, 'Truncagem ou divergência: a âncora indica 4 lotes e 200 entradas, o ficheiro tem 3 lotes e 150 entradas')
+5. Chave errada: (False, 'Lote 1 alterado ou fora de sequência (entradas 1 a 50)')
