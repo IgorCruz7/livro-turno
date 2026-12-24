@@ -1,0 +1,19 @@
+test_alteracao_aponta_linha_57 (test_livro.TestAbordagemA.test_alteracao_aponta_linha_57) ... ok
+test_cadeia_continua_apos_acrescentar (test_livro.TestAbordagemA.test_cadeia_continua_apos_acrescentar) ... ok
+test_linha_incompleta_e_sinalizada (test_livro.TestAbordagemA.test_linha_incompleta_e_sinalizada) ... ok
+test_normal_registo_integro (test_livro.TestAbordagemA.test_normal_registo_integro) ... ok
+test_truncagem_so_detetada_com_selo (test_livro.TestAbordagemA.test_truncagem_so_detetada_com_selo) ... ok
+test_alteracao_aponta_o_lote_nao_a_linha (test_livro.TestAbordagemB.test_alteracao_aponta_o_lote_nao_a_linha) ... ok
+test_chave_errada_falha (test_livro.TestAbordagemB.test_chave_errada_falha) ... ok
+test_entradas_sem_selo_geram_aviso (test_livro.TestAbordagemB.test_entradas_sem_selo_geram_aviso) ... ok
+test_normal_registo_integro (test_livro.TestAbordagemB.test_normal_registo_integro) ... ok
+test_ultimo_lote_apagado_so_detetado_com_ancora (test_livro.TestAbordagemB.test_ultimo_lote_apagado_so_detetado_com_ancora) ... ok
+test_recupera_falta_de_fim_de_linha (test_livro.TestRecuperacao.test_recupera_falta_de_fim_de_linha) ... ok
+test_recupera_ultima_linha_incompleta (test_livro.TestRecuperacao.test_recupera_ultima_linha_incompleta) ... ok
+test_recusa_dano_a_meio_e_nao_altera_o_ficheiro (test_livro.TestRecuperacao.test_recusa_dano_a_meio_e_nao_altera_o_ficheiro) ... ok
+test_registo_integro_nada_a_recuperar (test_livro.TestRecuperacao.test_registo_integro_nada_a_recuperar) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.854s
+
+OK
