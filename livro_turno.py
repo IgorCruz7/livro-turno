@@ -44,6 +44,8 @@ def acrescentar(caminho, hora, texto):
 def selar(caminho, destino):
     """Selo de passagem de turno: número de entradas e último hash."""
     linhas = ler_linhas(caminho)
+    if not linhas:
+        raise ValueError("Registo vazio: não há nada para selar")
     selo = {"entradas": len(linhas), "ultimo_hash": json.loads(linhas[-1])["hash"]}
     with open(destino, "w", encoding="utf-8") as f:
         json.dump(selo, f)
@@ -59,8 +61,12 @@ def verificar(caminho, selo=None):
             e = json.loads(linha)
         except json.JSONDecodeError:
             return False, f"Linha {i} ilegível ou incompleta"
-        esperado = hash_entrada(e["indice"], e["hora"], e["texto"], e["hash_anterior"])
-        if e["indice"] != i or e["hash_anterior"] != anterior or e["hash"] != esperado:
+        try:
+            esperado = hash_entrada(e["indice"], e["hora"], e["texto"], e["hash_anterior"])
+            alterada = e["indice"] != i or e["hash_anterior"] != anterior or e["hash"] != esperado
+        except (KeyError, TypeError):  # campos em falta ou linha que não é uma entrada
+            alterada = True
+        if alterada:
             return False, f"Primeira linha alterada: {i}"
         anterior = e["hash"]
         n = i

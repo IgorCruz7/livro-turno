@@ -8,12 +8,38 @@ test_chave_errada_falha (test_livro.TestAbordagemB.test_chave_errada_falha) ... 
 test_entradas_sem_selo_geram_aviso (test_livro.TestAbordagemB.test_entradas_sem_selo_geram_aviso) ... ok
 test_normal_registo_integro (test_livro.TestAbordagemB.test_normal_registo_integro) ... ok
 test_ultimo_lote_apagado_so_detetado_com_ancora (test_livro.TestAbordagemB.test_ultimo_lote_apagado_so_detetado_com_ancora) ... ok
+test_deteta_alteracao_e_truncagem (test_livro.TestCLI.test_deteta_alteracao_e_truncagem) ... ok
+test_percurso_completo (test_livro.TestCLI.test_percurso_completo) ... ok
+test_recusa_registar_sobre_registo_danificado_e_recupera (test_livro.TestCLI.test_recusa_registar_sobre_registo_danificado_e_recupera) ... ok
+test_selar_registo_vazio_nao_rebenta (test_livro.TestCLI.test_selar_registo_vazio_nao_rebenta) ... ok
 test_recupera_falta_de_fim_de_linha (test_livro.TestRecuperacao.test_recupera_falta_de_fim_de_linha) ... ok
 test_recupera_ultima_linha_incompleta (test_livro.TestRecuperacao.test_recupera_ultima_linha_incompleta) ... ok
 test_recusa_dano_a_meio_e_nao_altera_o_ficheiro (test_livro.TestRecuperacao.test_recusa_dano_a_meio_e_nao_altera_o_ficheiro) ... ok
 test_registo_integro_nada_a_recuperar (test_livro.TestRecuperacao.test_registo_integro_nada_a_recuperar) ... ok
+test_a_entrada_com_campos_em_falta_nao_rebenta (test_livro.TestRobustez.test_a_entrada_com_campos_em_falta_nao_rebenta) ... ok
+test_a_linha_que_nao_e_objeto_nao_rebenta (test_livro.TestRobustez.test_a_linha_que_nao_e_objeto_nao_rebenta) ... ok
+test_b_selo_sem_campos_nao_rebenta (test_livro.TestRobustez.test_b_selo_sem_campos_nao_rebenta) ... ok
+test_selar_registo_vazio_da_erro_claro (test_livro.TestRobustez.test_selar_registo_vazio_da_erro_claro) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 4.854s
+Ran 22 tests in 6.864s
 
 OK
+Entrada 1 registada (c1aff324668e…)
+Entrada 2 registada (ae12c308eae4…)
+Entrada 3 registada (c2249e82cca7…)
+Entrada 4 registada (c8ab44bc02b7…)
+Entrada 5 registada (8ac7faf8d2dc…)
+Selo criado: 5 entradas, último hash 8ac7faf8d2dc…
+FALHA: Truncagem ou divergência: o selo indica 5 entradas, o ficheiro tem 3
+FALHA: Primeira linha alterada: 1
+Entrada 1 registada (d17b0db37581…)
+Entrada 2 registada (87913a2ddefd…)
+Selo criado: 2 entradas, último hash 87913a2ddefd…
+OK: Íntegro (2 entradas)
+Entrada 1 registada (cbd20d757ef5…)
+Registo não aceita novas entradas: Linha 2 ilegível ou incompleta. Corra 'recuperar' ou investigue antes de continuar.
+Linha 2 incompleta guardada em registo.jsonl.incompleta; registo retomado com 1 entradas
+Entrada 2 registada (982283524791…)
+OK: Íntegro (2 entradas) (sem selo: a truncagem não pode ser detetada)
+Não foi possível selar: Registo vazio: não há nada para selar

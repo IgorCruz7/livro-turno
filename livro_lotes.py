@@ -58,15 +58,20 @@ def verificar(caminho, chave, ancora=None):
             r = json.loads(linha)
         except json.JSONDecodeError:
             return False, f"Linha {i} ilegível ou incompleta"
+        if not isinstance(r, dict):
+            return False, f"Linha {i} inválida (não é um registo)"
         if r.get("tipo") == "entrada":
             pendentes.append(linha)
             total_entradas += 1
         elif r.get("tipo") == "selo":
             if not pendentes:
                 return False, f"Lote {r.get('lote')} sem entradas (linha {i})"
-            ok_numero = r["lote"] == lote_esperado
-            ok_hmac = hmac.compare_digest(
-                r["hmac"], _hmac_lote(chave, r["lote"], r["primeiro"], r["ultimo"], pendentes))
+            try:
+                ok_numero = r["lote"] == lote_esperado
+                ok_hmac = hmac.compare_digest(
+                    r["hmac"], _hmac_lote(chave, r["lote"], r["primeiro"], r["ultimo"], pendentes))
+            except (KeyError, TypeError):  # selo com campos em falta
+                return False, f"Selo na linha {i} inválido (campos em falta)"
             if not ok_numero or not ok_hmac:
                 return False, (f"Lote {lote_lido(r, lote_esperado)} alterado ou fora de sequência "
                                f"(entradas {r['primeiro']} a {r['ultimo']})")
