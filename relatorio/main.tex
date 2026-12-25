@@ -9,38 +9,41 @@
 
 \section{Problema e público-alvo}
 Num laboratório, o técnico de turno regista incidentes de rede e eventos de
-autenticação, e o turno seguinte precisa de confiar nesse registo. Hoje o
-registo é um ficheiro de texto editável: não mostra se uma linha foi alterada
-nem se as últimas foram apagadas. O risco é decidir com base num registo
-adulterado ou incompleto e perder evidência para reconstituir um incidente.
-Os utilizadores são o técnico que regista e quem assume o turno e verifica;
-beneficia também o responsável de TI. Não está prevista monetização; se
-existisse, o comprador seria o responsável de TI, que não é o utilizador diário.
+autenticação, e o técnico que assume o turno seguinte precisa de confiar nesse
+registo. Hoje o registo é um ficheiro de texto editável: não mostra se uma
+linha foi alterada nem se as últimas foram apagadas. O risco é decidir com base
+num registo adulterado ou incompleto e perder evidência para reconstituir um
+incidente. Os utilizadores são o técnico que regista e quem verifica; beneficia
+também o responsável de TI. Não está prevista monetização; se existisse, o
+comprador seria o responsável de TI, que não é o utilizador diário.
 
 \section{Proposta de valor}
-O protótipo torna detetáveis a alteração de uma entrada e a truncagem do
-registo, e indica a primeira linha alterada. Esperado: o turno seguinte
-verifica o registo em segundos, sem confiar cegamente. Medida: tempo de
-verificação e espaço em disco para 1\,000, 10\,000 e 100\,000 entradas
-(\texttt{medicoes\_A.txt}). O protótipo deteta adulteração, não a impede.
-Observado até agora: [PREENCHER com os resultados das medições].
+\textbf{Esperado:} o turno seguinte verifica o registo em segundos, sabe se
+houve alteração ou truncagem e qual a primeira linha alterada.
+\textbf{Observado} (\texttt{medicoes\_AB.txt}, \texttt{evidencia\_testes.txt}):
+verificar 100\,000 entradas demora 0,35~s, e os 22 testes automáticos passam.
+O protótipo deteta adulteração, não a impede: sem uma âncora fora do ficheiro
+(o selo de turno), a truncagem não é detetada.
 
 \section{Soluções existentes}
-[PREENCHER depois de consultares a documentação oficial; uma linha por solução, com a fonte.]
 \begin{itemize}
-  \item \textbf{Ficheiro de texto com \texttt{logrotate} e permissões}
-        \cite{logrotate-man}: [o que faz; difere porque não deteta alteração].
-  \item \textbf{\texttt{auditd} no Linux} \cite{auditd-man}:
-        [o que faz; difere porque \dots].
-  \item \textbf{Envio para servidor remoto (syslog)} \cite{rfc5424}:
-        [o que faz; difere porque \dots].
+  \item \textbf{\texttt{logrotate} e permissões de ficheiro} \cite{logrotate-man}:
+        roda e comprime ficheiros de registo. [Confirmar na fonte.] Não
+        verifica se o conteúdo foi alterado.
+  \item \textbf{\texttt{auditd}} \cite{auditd-man}: regista eventos de
+        auditoria do sistema. [Confirmar na fonte o que a documentação diz
+        sobre proteção e integridade dos registos.]
+  \item \textbf{Envio para um servidor remoto (syslog)} \cite{rfc5424}: guarda
+        uma cópia fora da máquina, mas exige infraestrutura; o formato por si só
+        não prova que o registo está completo.
 \end{itemize}
+O protótipo difere por ser autónomo (sem servidor nem dependências) e por indicar
+\emph{onde} o registo foi alterado.
 
-\newpage
 \section{Arquitetura e decisão técnica}
-Cada entrada (índice, hora, texto, hash anterior, hash próprio) é acrescentada
-a um ficheiro JSONL. No fim do turno, \texttt{selar()} guarda o número de
-entradas e o último hash. O turno seguinte corre \texttt{verificar()}.
+Cada entrada (índice, hora, texto, hash anterior, hash próprio) é acrescentada a
+um ficheiro JSONL. No fim do turno, \texttt{selar()} guarda o número de entradas
+e o último hash; o turno seguinte corre \texttt{verificar()}.
 
 \begin{figure}[htbp]
   \centering
@@ -48,53 +51,64 @@ entradas e o último hash. O turno seguinte corre \texttt{verificar()}.
   \caption{Percurso dos dados (\texttt{livro\_turno.py}).}
 \end{figure}
 
-\textbf{Decisão central:} como provar integridade e completude.
-A) encadeamento de hashes com selo (implementada);
-B) lotes de $N$ entradas selados com HMAC \cite{rfc2104} (versão mínima).
+\textbf{Decisão:} como provar integridade e completude. \textbf{A}: encadeamento
+de hashes com selo (implementada). \textbf{B}: lotes de 100 entradas selados com
+HMAC-SHA256 \cite{rfc2104} (\texttt{livro\_lotes.py}, ensaio comparativo).
 
 \begin{tabularx}{\linewidth}{@{}lYY@{}}
 \toprule
-Critério & A: cadeia + selo & B: lotes + HMAC \\
+Critério (100\,000 entradas) & A: cadeia + selo & B: lotes + HMAC \\
 \midrule
-Localização da alteração & Linha exata & Apenas o lote [confirmar] \\
-Truncagem & Só com o selo & [PREENCHER] \\
-Tempo de verificação & [medição] & [medição] \\
-Espaço em disco & [medição] & [medição] \\
-Gestão de chaves & Não precisa & Precisa de chave secreta \\
+Tempo de verificação & 0,35 s & 0,20 s \\
+Espaço em disco & 22,1 MB & 8,7 MB \\
+Localização da alteração & Linha exata & Só o lote \\
+Entradas protegidas & Logo que escritas & Só após fechar o lote \\
+Truncagem & Só com selo & Só com âncora (lotes + entradas) \\
+Gestão de chaves & Não precisa & Chave secreta partilhada \\
 \bottomrule
 \end{tabularx}
 
-Escolha: [PREENCHER após as medições, com o resultado que a justifica].
+\textbf{Escolha: A.} A B foi mais rápida e mais pequena, contrariando a ideia de
+que a A seria suficiente em todos os critérios, mas com as centenas de entradas
+de um turno a diferença é de milissegundos. Pesaram mais a localização da linha
+alterada, a proteção imediata de cada entrada e a ausência de chaves a gerir.
+A B seria preferível com volumes muito grandes ou se já existisse gestão de
+chaves, e resiste a quem não tem a chave, o que a A (sem segredo) não faz.
 
 \section{Testes e evidências}
-Dados fictícios (200 entradas geradas por \texttt{livro\_turno.py}).
-Evidência no repositório: \texttt{evidencia\_demo.txt}, \texttt{medicoes\_A.txt}.
+Dados fictícios (200 entradas geradas por programa). Execução:
+\texttt{python -m unittest -v} (22 testes, \texttt{evidencia\_testes.txt}).
 
 \begin{tabularx}{\linewidth}{@{}lYYY@{}}
 \toprule
 Caso & Esperado & Observado & Evidência \\
 \midrule
-Normal & Registo íntegro & Íntegro (200 entradas) & \texttt{evidencia\_demo.txt} \\
-Falha (alteração) & Aponta a linha 57 & Primeira linha alterada: 57 & \texttt{evidencia\_demo.txt} \\
-Limite (truncagem) & Detetada só com selo & Sem selo: íntegro (195); com selo: divergência (200 vs.\ 195) & \texttt{evidencia\_demo.txt} \\
-Recuperação & [PREENCHER] & [PREENCHER] & [teste] \\
+Normal & Registo íntegro & Íntegro (200 entradas) & \texttt{evidencia\_\allowbreak demo.txt} \\
+Falha: alteração & Aponta a linha 57 & Primeira linha alterada: 57 & \texttt{evidencia\_\allowbreak demo.txt} \\
+Limite: truncagem & Só detetada com selo & Sem selo: íntegro (195); com selo: divergência (200 vs.\ 195) & \texttt{evidencia\_\allowbreak demo.txt} \\
+Recuperação: corte a meio da escrita & Recupera até à última entrada válida e retoma & Recuperado para 200 e íntegro com 201 após nova entrada; dano a meio do ficheiro recusado & \texttt{evidencia\_\allowbreak recuperacao.txt} \\
 \bottomrule
 \end{tabularx}
 
-Limitações: o atacante que altere registo e selo não é detetado; a
-\texttt{acrescentar()} relê o ficheiro a cada entrada (custo quadrático);
-[PREENCHER outras].
+\textbf{Limitações:} quem altere registo \emph{e} selo não é detetado (melhoria
+futura: enviar o selo por um canal independente); a recuperação trata um
+truncamento deliberado da última linha como um corte normal, mas guarda o
+fragmento em \texttt{.incompleta}; \texttt{acrescentar()} relê o ficheiro a
+cada entrada (custo quadrático); as medições foram feitas num só computador.
 
 \section{Contributo próprio e uso de IA}
-Reutilizado: biblioteca padrão do Python (\texttt{hashlib}, \texttt{json}) e o
-modelo LaTeX da UC. Desenvolvido por mim: formato da entrada, encadeamento,
-selo, verificação, demonstração e medições. Código, testes e instruções:
-\texttt{README.md} no commit [PREENCHER hash final].
+Reutilizado: biblioteca padrão do Python (\texttt{hashlib}, \texttt{hmac},
+\texttt{json}, \texttt{unittest}) e o modelo LaTeX da UC. Desenvolvido por mim:
+formato da entrada, encadeamento, selo, verificação, interface de linha de
+comandos, abordagem B, recuperação, medições e testes. Código, testes e instruções estão no \texttt{README.md} do
+commit [PREENCHER hash final].
 
-IA: [ferramenta], usada para [tarefas]. Exemplo: a primeira versão de
-\texttt{acrescentar()} relia o ficheiro inteiro a cada entrada; detetei o custo
-ao preparar as medições e, em \texttt{medir.py}, gero o registo de uma só vez.
-[Acrescenta uma sugestão aceite e uma descartada, com a verificação.]
+Usei IA (Claude) para estruturar o código, gerar casos de teste e rever a nota.
+\emph{Corrigi}: a primeira demonstração da B apagava o ficheiro antes de o ler
+(abria-o para escrita primeiro) e mostrava ``0 lotes''; detetei-o na saída e a
+leitura passou a anteceder a escrita. \emph{Descartei}: a ancoragem do selo por
+um canal externo, por exceder o âmbito; ficou como melhoria futura.
+\emph{Verificação}: execução dos testes e comparação das saídas com o esperado.
 
 \bibliographystyle{plain}
 \bibliography{referencias}
