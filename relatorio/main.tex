@@ -5,7 +5,7 @@
 
 \begin{document}
 \cabecalho{TAC -- M2 -- Nota técnica}{Livro de Turno Verificável}
-  {Igor Carlos Santos Cruz -- [n.º mecanográfico] -- 2026/27}
+  {Igor Carlos Santos Cruz -- A043765 -- 2026/27}
 
 \section{Problema e público-alvo}
 Num laboratório, o técnico de turno regista incidentes de rede e eventos de
@@ -28,14 +28,18 @@ O protótipo deteta adulteração, não a impede: sem uma âncora fora do fichei
 \section{Soluções existentes}
 \begin{itemize}
   \item \textbf{\texttt{logrotate} e permissões de ficheiro} \cite{logrotate-man}:
-        roda e comprime ficheiros de registo. [Confirmar na fonte.] Não
-        verifica se o conteúdo foi alterado.
-  \item \textbf{\texttt{auditd}} \cite{auditd-man}: regista eventos de
-        auditoria do sistema. [Confirmar na fonte o que a documentação diz
-        sobre proteção e integridade dos registos.]
+        faz a rotação, compressão, remoção e envio por correio dos ficheiros de
+        registo. A página de manual não descreve nenhuma verificação da
+        integridade do conteúdo; o ficheiro de estado guarda as datas de
+        rotação, não somas de verificação.
+  \item \textbf{\texttt{auditd}} \cite{auditd-man,auditd-conf}: grava os
+        registos de auditoria em disco; o acesso ao ficheiro de registo é
+        controlado por permissões (opção \texttt{log\_group}). As páginas
+        consultadas não descrevem nenhum mecanismo de deteção de alteração dos
+        registos locais.
   \item \textbf{Envio para um servidor remoto (syslog)} \cite{rfc5424}: guarda
-        uma cópia fora da máquina, mas exige infraestrutura; o formato por si só
-        não prova que o registo está completo.
+        uma cópia fora da máquina, mas exige servidor e configuração; este
+        protocolo, por si só, não indica se o registo está completo.
 \end{itemize}
 O protótipo difere por ser autónomo (sem servidor nem dependências) e por indicar
 \emph{onde} o registo foi alterado.
